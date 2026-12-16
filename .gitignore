@@ -20,3 +20,13 @@ venv/
 .DS_Store
 
 .runner-token
+
+# Private evidence and generated fail2ban state
+lr3_evidence/
+evidence/
+*.key
+lab_ed25519*
+infra/fail2ban/*.sqlite3*
+infra/fail2ban/db/
+infra/fail2ban/log/
+infra/fail2ban/*.log*

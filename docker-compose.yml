@@ -4,7 +4,7 @@ services:
   nginx:
     image: nginx:1.30-alpine
     ports:
-      - "80:80"
+      - "127.0.0.1:80:80"
     volumes:
       - ./nginx:/etc/nginx/conf.d:ro
     networks:
@@ -20,6 +20,10 @@ services:
       DATABASE_URL: postgresql://app:secret@db:5432/guestbook
     deploy:
       replicas: 3
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
     networks:
       - frontend
       - backend
@@ -35,6 +39,11 @@ services:
 
   db:
     image: postgres:16-alpine
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
     environment:
       POSTGRES_USER: app
       POSTGRES_PASSWORD: secret
@@ -48,6 +57,25 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    restart: unless-stopped
+
+  waf:
+    image: owasp/modsecurity-crs:nginx
+    environment:
+      BACKEND: http://nginx:80
+      PORT: "8080"
+      MODSEC_RULE_ENGINE: "${WAF_MODE:-On}"
+      PARANOIA: "1"
+      # CRS 4 renamed PARANOIA; retain both for the methodological image tag.
+      BLOCKING_PARANOIA: "1"
+      DETECTION_PARANOIA: "1"
+      ANOMALY_INBOUND: "5"
+      MODSEC_AUDIT_LOG: /dev/stdout
+      MODSEC_AUDIT_LOG_PARTS: "AHZ"
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [frontend]
+    depends_on: [nginx]
     restart: unless-stopped
 
 networks:

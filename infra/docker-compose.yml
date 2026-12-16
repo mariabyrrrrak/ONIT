@@ -10,10 +10,25 @@ services:
       GITEA__server__ROOT_URL: "https://${CODESPACE_NAME}-3000.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}/"
       GITEA__security__INSTALL_LOCK: "true"
       GITEA__service__DISABLE_REGISTRATION: "true"
+      GITEA__log__MODE: "console,file"
+      GITEA__log__LEVEL: "Info"
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     volumes:
       - gitea-data:/data
+    restart: unless-stopped
+
+  fail2ban:
+    image: crazymax/fail2ban:latest
+    profiles: [sec]
+    network_mode: host
+    cap_add: [NET_ADMIN, NET_RAW]
+    environment:
+      TZ: Europe/Moscow
+      F2B_LOG_LEVEL: INFO
+    volumes:
+      - ./fail2ban:/data
+      - gitea-data:/remotelogs:ro
     restart: unless-stopped
 
 volumes:

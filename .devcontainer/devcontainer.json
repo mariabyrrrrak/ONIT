@@ -4,11 +4,12 @@
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {}
   },
-  "forwardPorts": [80, 8000, 3000, 9090],
+  "forwardPorts": [80, 8000, 3000, 9090, 8080],
   "portsAttributes": {
     "80": {"label": "Гостевая книга ЛР2"},
     "8000": {"label": "Гостевая книга ЛР1"},
     "3000": {"label": "Gitea / Grafana"},
-    "9090": {"label": "Prometheus"}
+    "9090": {"label": "Prometheus"},
+    "8080": {"label": "Гостевая книга ЛР3 / WAF"}
   }
 }
